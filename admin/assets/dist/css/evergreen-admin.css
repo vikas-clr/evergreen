@@ -1,0 +1,33 @@
+/* Evergreen admin theme: builds on the bundled Bootstrap and AdminLTE styles. */
+:root { --evergreen-blue: #073875; --evergreen-accent: #125194; --evergreen-border: #dce6f1; }
+body { color: #20364c; background: #f2f6fa; font-size: 16px; }
+.main-sidebar, .main-sidebar::before { background: var(--evergreen-blue); }
+.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active,
+.sidebar-dark-primary .nav-sidebar > .nav-item.menu-open > .nav-link { background: #225894; color: #fff; }
+.sidebar-dark-primary .nav-sidebar .nav-link { color: #e0ebfa; border-radius: 8px; }
+.sidebar-dark-primary .nav-sidebar .nav-link:hover { background: #225894; color: #fff; }
+.main-sidebar .sidebar { scrollbar-width: none; }
+.main-sidebar .sidebar::-webkit-scrollbar { display: none; }
+.user-panel .image { display: block; padding: 8px; background: #fff; border-radius: 8px; }
+.user-panel .image img { max-width: 100%; width: auto; max-height: 72px; object-fit: contain; border-radius: 0; box-shadow: none; }
+.main-header { border-bottom: 1px solid var(--evergreen-border); }
+.content-wrapper { background: #f2f6fa; }
+.content-header h1, .content h1, .content h2, .content h3 { color: #17345d; }
+.card { border: 1px solid var(--evergreen-border); border-radius: 12px; box-shadow: 0 3px 16px rgba(22,66,115,.05); }
+.card-header { background: #fff; border-bottom: 1px solid #e8eef4; }
+.btn-primary, .btn-info { background-color: var(--evergreen-accent); border-color: var(--evergreen-accent); }
+.form-control, .custom-select, .select2-container--default .select2-selection--single { border-color: #cddbe9; border-radius: 7px; }
+.form-control:focus { border-color: #4f8cc5; box-shadow: 0 0 0 .2rem rgba(18,81,148,.15); }
+.table td, .table th { vertical-align: middle; }
+.main-footer { border-color: var(--evergreen-border); color: #5e7385; }
+@media (max-width: 767.98px) {
+  .content-wrapper > .content { padding: 0 .75rem; }
+  .content-header { padding: 1rem .75rem .5rem; }
+  .content-header h1 { font-size: 1.5rem; }
+  .card-body { padding: 1rem; }
+  .form-control, .custom-select, .select2-container--default .select2-selection--single { min-height: 44px; font-size: 16px; }
+  .btn { min-height: 40px; }
+  .table-responsive, .dataTables_wrapper { max-width: 100%; overflow-x: auto; }
+  .modal-dialog { margin: .5rem; }
+  .main-footer { font-size: 13px; padding: .65rem 1rem; }
+}

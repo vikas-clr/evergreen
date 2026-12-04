@@ -71,6 +71,7 @@
 	<link rel="stylesheet" href="<?php echo base_url("assets/plugins/datatables-responsive/css/responsive.bootstrap4.min.css") ?>">
 	<link rel="stylesheet" href="<?php echo base_url("assets/plugins/datatables-buttons/css/buttons.bootstrap4.min.css") ?>">
 	<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+	<link rel="stylesheet" href="<?php echo base_url('assets/dist/css/evergreen-admin.css'); ?>">
 
 </head>
 <style>
@@ -89,7 +90,7 @@
 	}
 </style>
 
-<body class="hold-transition sidebar-mini layout-fixed">
+<body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed">
 	<div class="wrapper">
 
 		<!-- Preloader -->
@@ -102,7 +103,7 @@
 			<!-- Left navbar links -->
 			<ul class="navbar-nav">
 				<li class="nav-item">
-					<a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+					<a class="nav-link" data-widget="pushmenu" href="#" role="button" aria-label="Toggle navigation"><i class="fas fa-bars" aria-hidden="true"></i></a>
 				</li>
 				<li class="nav-item d-none d-sm-inline-block">
 					<!-- <h3 class="m-0">Dashboard</h3> -->

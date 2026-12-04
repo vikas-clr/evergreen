@@ -20,7 +20,7 @@
   		<div class="user-panel mt-3 pb-3 mb-3">
   			<div class="image">
   				<a href="<?= base_url('Welcome'); ?>" class="d-block">
-  					<img src="<?php echo base_url('uploads/user/' . $app_logo); ?>" alt="User Image">
+  					<img src="<?php echo base_url('uploads/user/' . $app_logo); ?>" alt="Evergreen Bio Crop Science">
   				</a>
   			</div>
   		</div>
