@@ -1,0 +1,25 @@
+# Operating system and editor metadata
+.DS_Store
+.vscode/
+.idea/
+
+# Dependency and generated files
+node_modules/
+vendor/
+composer.lock
+
+# CodeIgniter runtime files
+admin/application/cache/*
+!admin/application/cache/index.html
+admin/application/logs/*
+!admin/application/logs/index.html
+
+# Environment-specific data and hosting exports
+admin/uploads/
+*.sql
+*.zip
+
+# Local configuration overrides
+.env
+.env.*
+!.env.example

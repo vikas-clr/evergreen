@@ -1,0 +1,30 @@
+
+CREATE TABLE `master_commission_tbl` (
+  `m_comm_id` int(11) NOT NULL,
+  `m_comm_rank` bigint(20) NOT NULL,
+  `m_comm_salefrom` int(11) NOT NULL,
+  `m_comm_saleto` int(11) NOT NULL,
+  `m_comm_amt` int(11) NOT NULL,
+  `m_comm_issalary` tinyint(1) NOT NULL,
+  `m_comm_date` date DEFAULT NULL,
+  `m_comm_status` tinyint(1) NOT NULL,
+  `m_comm_addedon` datetime DEFAULT NULL,
+  `m_comm_updatedon` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+--
+ALTER TABLE `master_commission_tbl`
+  ADD PRIMARY KEY (`m_comm_id`);
+
+ALTER TABLE `master_commission_tbl`
+  MODIFY `m_comm_id` int(11) NOT NULL AUTO_INCREMENT;
+
+/* 09052025 */
+  ALTER TABLE `master_salaryinst_tbl` CHANGE `m_salinst_id` `ep_sal_id` BIGINT(20) NOT NULL AUTO_INCREMENT, CHANGE `m_salinst_empid` `ep_sal_empid` BIGINT(20) NOT NULL COMMENT 'master employee tbl se', CHANGE `m_salinst_date` `ep_sal_date` DATE NOT NULL, CHANGE `m_salinst_totaldays` `ep_sal_fixsal` DECIMAL(14,2) NOT NULL, CHANGE `m_salinst_prdays` `ep_sal_salecount` INT NOT NULL, CHANGE `m_salinst_lvdays` `ep_sal_comm` MEDIUMINT NOT NULL, CHANGE `m_salinst_salary` `ep_sal_amount` DECIMAL(14,2) NOT NULL, CHANGE `m_salinst_absent` `ep_sal_given` DECIMAL(14,2) NOT NULL, CHANGE `m_salinst_payable` `ep_sal_payable` DECIMAL(14,2) NOT NULL, CHANGE `m_salinst_remarks` `ep_sal_remarks` TEXT CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL, CHANGE `m_salinst_status` `ep_sal_status` TINYINT(1) NOT NULL COMMENT '0-inactive 1- active', CHANGE `m_salinst_addedon` `ep_sal_addedon` DATETIME NOT NULL;
+
+name CHANGE to employee_salary_tbl
+  
+  ALTER TABLE `employee_salary_tbl` ADD `ep_sal_updatedon` DATETIME NOT NULL AFTER `ep_sal_addedon`;
+
+  /* 07062025 */
+  ALTER TABLE `master_product_tbl` ADD `m_pro_foc` INT NOT NULL COMMENT 'field officer commission' AFTER `m_pro_commission`, ADD `m_pro_tmc` INT NOT NULL COMMENT 'team monitor commission' AFTER `m_pro_foc`, ADD `m_pro_tlc` INT NOT NULL COMMENT 'team leder commission' AFTER `m_pro_tmc`, ADD `m_pro_zoc` INT NOT NULL COMMENT 'zonal offier commission' AFTER `m_pro_tlc`, ADD `m_pro_discom` INT NOT NULL COMMENT 'distrbuiter commission' AFTER `m_pro_zoc`;
+  ALTER TABLE `invoice_items_tbl` ADD `inv_item_foc` INT NOT NULL COMMENT 'field officer commission' AFTER `inv_item_gst`, ADD `inv_item_tmc` INT NOT NULL COMMENT 'team monitor commission' AFTER `inv_item_foc`, ADD `inv_item_tlc` INT NOT NULL COMMENT 'team leder commission' AFTER `inv_item_tmc`, ADD `inv_item_zoc` INT NOT NULL COMMENT 'zonal offier commission' AFTER `inv_item_tlc`, ADD `inv_item_discom` INT NOT NULL COMMENT 'distrbuiter commission' AFTER `inv_item_zoc`;

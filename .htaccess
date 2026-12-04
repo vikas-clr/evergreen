@@ -1,0 +1,5 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  RewriteRule ^qr/(.*)$ qr_product.php?slug=$1 [L,QSA]
+</IfModule>
