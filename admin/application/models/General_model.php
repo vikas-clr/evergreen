@@ -147,10 +147,10 @@ class General_model extends CI_model
 			$earning = (object)[
 				'total_sale'         => $total_earning['total_sale'] ?? 0,
 				'total_kit_sale'     => $total_earning['total_kit_sale'] ?? 0,
-				'total_comm_amt'     => $total_earning['total_comm_amt'] ?? 0,
+				'total_comm_amt'     => $total_earning['comm_amt'] ?? 0,
 				'monthly_sale'       => $monthly_earning['total_sale'] ?? 0,
 				'monthly_kit_sale'   => $monthly_earning['total_kit_sale'] ?? 0,
-				'monthly_comm_amt'   => $monthly_earning['total_comm_amt'] ?? 0,
+				'monthly_comm_amt'   => $monthly_earning['comm_amt'] ?? 0,
 			];
 		} else {
 			// Admin user: no filters
