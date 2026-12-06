@@ -170,7 +170,9 @@ class General_model extends CI_model
 		// Get product sales data (total and monthly)
 		$product_query         = $this->build_product_query($for_month, '<=', $emp_ids);
 		$monthly_product_query = $this->build_product_query($for_month, '=', $emp_ids);
-		$product_stock = $this->db->select('m_pro_name,m_pro_stock')->from('master_product_tbl')->get()->result();
+		$product_stock = $logged_type == 1
+			? $this->db->select('m_pro_name,m_pro_stock')->from('master_product_tbl')->get()->result()
+			: [];
 		
 		// Prepare chart data
 		$product_labels         = array_column($product_query, 'm_pro_name');

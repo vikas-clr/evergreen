@@ -114,6 +114,7 @@ class Hr_model extends CI_model
 	{
 		$this->db->select('master_commission_tbl.*,m_dept_name as rank_name');
 		$this->db->join('master_department_tbl', 'master_department_tbl.m_dept_id = master_commission_tbl.m_comm_rank', 'left');
+		$this->db->where('master_department_tbl.m_dept_status', 1);
 		if (!empty($status)) {
 			$this->db->where('m_comm_status', $status);
 		}

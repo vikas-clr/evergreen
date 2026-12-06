@@ -173,7 +173,7 @@
  								<canvas id="productmonthlyPieChart"></canvas>
  							</div>';
 					}
-					if (!empty($alldata->product_stock_labels)) {
+					if ($user_type == 1 && !empty($alldata->product_stock_labels)) {
 						echo '<div class="col-md-4 card p-3">
 						<h4>Product Available Stock</h4>
  								<canvas id="stockDonutChart"></canvas>
@@ -261,6 +261,7 @@
  		plugins: [ChartDataLabels]
  	});
 
+	<?php if ($user_type == 1 && !empty($alldata->product_stock_labels)) { ?>
  	const productstock = document.getElementById('stockDonutChart').getContext('2d');
 
  	const stockDonutChart = new Chart(productstock, {
@@ -293,4 +294,5 @@
  		},
  		plugins: [ChartDataLabels] // enable datalabels plugin
  	});
+	<?php } ?>
  </script>

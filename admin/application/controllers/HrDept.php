@@ -46,7 +46,7 @@ class HrDept extends CI_Controller
 		$data['pagename'] = "Ranks List";
 		$data['pgtype'] = 5;
 		$data['id'] = $this->input->get('id');
-		$data['all_value'] = $this->Hr_model->get_dept($data['pgtype']);
+		$data['all_value'] = $this->Hr_model->get_dept($data['pgtype'], 1);
 		$data['edit_value'] = $this->Hr_model->get_dept_dtl($data['id']);
 		$this->load->view('Hr/dept_list', $data);
 	}
