@@ -331,6 +331,36 @@ class HrDept extends CI_Controller
 		$this->load->view('Hr/employe_list', $data);
 	}
 
+	public function employee_sales_summary()
+	{
+		$this->output->set_content_type('application/json');
+		if (!$this->session->userdata('is_user_in') || $this->session->userdata('user_type') != 1) {
+			return $this->output->set_status_header(403)->set_output(json_encode(['error' => 'Access denied.']));
+		}
+		$id = $this->input->get('id');
+		if (!is_string($id) || !ctype_digit($id) || (int)$id < 1) {
+			return $this->output->set_status_header(400)->set_output(json_encode(['error' => 'Invalid employee.']));
+		}
+		$employee = $this->Hr_model->get_emp_dtl((int)$id);
+		if (!$employee || $employee->m_login_type == 1) {
+			return $this->output->set_status_header(404)->set_output(json_encode(['error' => 'Employee not found.']));
+		}
+		$month = date('Y-m');
+		$today = date('Y-m-d');
+		$amounts = $this->Hr_model->get_team_sales_amounts($employee->m_emp_id, $today, $month);
+		$reports = [];
+		foreach ($this->Hr_model->get_direct_reports($employee->m_emp_id) as $report) {
+			$report_amounts = $this->Hr_model->get_team_sales_amounts($report->m_emp_id, $today, $month);
+			$reports[] = ['name' => $report->m_emp_name,
+				'today_amount' => (float)$report_amounts->today_amount,
+				'monthly_amount' => (float)$report_amounts->monthly_amount];
+		}
+		return $this->output->set_header('Cache-Control: no-store')->set_output(json_encode([
+			'month' => $month, 'today' => $today, 'today_amount' => (float)$amounts->today_amount,
+			'monthly_amount' => (float)$amounts->monthly_amount, 'reports' => $reports
+		]));
+	}
+
 	public function add_employe()
 	{
 		$data = $this->login_details();

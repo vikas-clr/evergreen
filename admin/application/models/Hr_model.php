@@ -359,6 +359,29 @@ class Hr_model extends CI_model
 		return $res;
 	}
 
+	public function get_direct_reports($id)
+	{
+		return $this->db->select('emp.m_emp_id, emp.m_emp_name, emp.m_emp_roll, role.m_dept_name AS role_name')
+			->join('master_department_tbl role', 'role.m_dept_id = emp.m_emp_roll', 'left')
+			->where('emp.m_emp_reporting', $id)->where('emp.m_login_type !=', 1)
+			->order_by('emp.m_emp_name')->get('master_employee_tbl emp')->result();
+	}
+
+	public function get_team_sales_amounts($id, $today, $month)
+	{
+		$sql = "WITH RECURSIVE employee_hierarchy AS (
+			SELECT m_emp_id FROM master_employee_tbl WHERE m_emp_id = ?
+			UNION DISTINCT
+			SELECT e.m_emp_id FROM master_employee_tbl e
+			INNER JOIN employee_hierarchy h ON e.m_emp_reporting = h.m_emp_id
+		)
+		SELECT COALESCE(SUM(CASE WHEN DATE(i.m_inv_date) = ? THEN i.m_inv_totalamt ELSE 0 END), 0) AS today_amount,
+			COALESCE(SUM(CASE WHEN DATE_FORMAT(i.m_inv_date, '%Y-%m') = ? THEN i.m_inv_totalamt ELSE 0 END), 0) AS monthly_amount
+		FROM invoice_tbl i INNER JOIN employee_hierarchy h ON h.m_emp_id = i.m_inv_assigned
+		WHERE i.m_inv_status = 1";
+		return $this->db->query($sql, [$id, $today, $month])->row();
+	}
+
 	public function get_emp_detail($id)
 	{
 		// return $this->db->select('emp.*,depart.m_dept_name as depart_name,design.m_dept_name as design_name,shift.m_dept_name as shift_name,roll.m_dept_name as roll_name,reporting.m_emp_name as reported_to,(case when emp.m_emp_rest = 1 then "Monday" when emp.m_emp_rest = 2 then "Tuesday" when emp.m_emp_rest = 3 then "Wednesday" when emp.m_emp_rest = 4 then "Thursday" when emp.m_emp_rest = 5 then "Friday" when emp.m_emp_rest = 6 then "Saturday" when emp.m_emp_rest = 7 then "Sunday" Else "None" End) as rest_day')

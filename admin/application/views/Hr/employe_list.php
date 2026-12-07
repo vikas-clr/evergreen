@@ -99,7 +99,7 @@ $logged_user_type = $this->session->userdata('user_type'); ?>
 									?>
 											<tr>
 												<td><?php echo $i; ?></td>
-												<td><?php echo $value->m_emp_name; ?></td>
+												<td><?php if ($logged_user_type == 1) { ?><button type="button" class="employee-sales-trigger" data-employee-id="<?= (int)$value->m_emp_id ?>" aria-label="Sales summary for <?= html_escape($value->m_emp_name) ?>"><?= html_escape($value->m_emp_name) ?></button><?php } else { echo html_escape($value->m_emp_name); } ?></td>
 												<td><?php echo $value->m_emp_mobile; ?></td>
 												<td><?= date('d-m-Y', strtotime($value->m_emp_doj)); ?></td>
 												<td><?php echo $value->m_emp_email; ?></td>
@@ -187,6 +187,66 @@ $logged_user_type = $this->session->userdata('user_type'); ?>
 <?php $this->view('Includes/footer')  ?>
 <?php $this->view('js/js_custom') ?>
 <?php $this->view('js/js_hr') ?>
+
+<?php if ($logged_user_type == 1) { ?>
+<style>
+	.employee-sales-trigger { background: none; border: 0; padding: 4px 0; color: #17639b; text-align: left; text-decoration: underline; cursor: pointer; }
+	.employee-sales-popover { max-width: min(420px, calc(100vw - 24px)); width: 420px; }
+	.employee-sales-popover .popover-body { color: #27384b; max-height: min(60vh, 460px); overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; }
+	.employee-sales-popover .popover-body::-webkit-scrollbar { display: none; }
+	.employee-sales-metrics { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+	.employee-sales-metrics > div { background: #eef5fa; border-radius: 4px; padding: 8px; flex: 1 1 100px; }
+	.employee-sales-metrics strong { display: block; font-size: 16px; }
+	.employee-sales-table { width: 100%; }
+	.employee-sales-table td, .employee-sales-table th { border-top: 1px solid #e4e9ef; padding: 6px 3px; }
+	.employee-sales-table td:nth-child(n+2), .employee-sales-table th:nth-child(n+2) { text-align: right; }
+</style>
+<script>
+$(function () {
+	var active = null, closeTimer = null;
+	function closeSummary() {
+		if (active) { active.attr('aria-expanded', 'false').popover('dispose'); active = null; }
+	}
+	function openSummary(button) {
+		clearTimeout(closeTimer);
+		if (active && active[0] === button[0]) return;
+		closeSummary();
+		active = button;
+		button.attr('aria-expanded', 'true').popover({
+			container: 'body', placement: 'auto', trigger: 'manual', html: true,
+			template: '<div class="popover employee-sales-popover" role="dialog"><div class="arrow"></div><h3 class="popover-header"></h3><div class="popover-body"></div></div>',
+			title: 'Team sales', content: '<div class="sales-content" aria-live="polite">Loading…</div>'
+		}).popover('show');
+		var popover = $('#' + button.attr('aria-describedby'));
+		popover.on('mouseenter focusin', function () { clearTimeout(closeTimer); });
+		popover.on('mouseleave focusout', function () { if (!button.data('pinned')) closeTimer = setTimeout(closeSummary, 500); });
+		$.getJSON(<?= json_encode(site_url('HrDept/employee_sales_summary')) ?>, { id: button.data('employee-id') })
+		.done(function (data) {
+			if (!active || active[0] !== button[0]) return;
+			var body = popover.find('.sales-content').empty();
+			var title = $('<strong>').text(button.text());
+			var metrics = $('<div class="employee-sales-metrics">');
+			var todayKits = $('<div>'), monthKits = $('<div>');
+			metrics.append(todayKits, monthKits);
+			var heading = $('<strong>').text('Direct reports');
+			var table = $('<table class="employee-sales-table"><thead><tr><th>Name</th><th>Today</th><th>Monthly</th></tr></thead><tbody></tbody></table>');
+			body.append(title, metrics, heading, table);
+			todayKits.append($('<small>').text('Today’s sale'), $('<strong>').text('₹' + Number(data.today_amount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })));
+			monthKits.append($('<small>').text('Monthly sale'), $('<strong>').text('₹' + Number(data.monthly_amount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })));
+			var rows = table.find('tbody');
+			data.reports.forEach(function (report) { rows.append($('<tr>').append($('<td>').text(report.name), $('<td>').text('₹' + Number(report.today_amount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })), $('<td>').text('₹' + Number(report.monthly_amount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })))); });
+			if (!data.reports.length) rows.append($('<tr>').append($('<td colspan="3">').text('No direct reports')));
+			button.popover('update');
+		}).fail(function () { if (active && active[0] === button[0]) popover.find('.sales-content').text('Unable to load sales. Please try again.'); });
+	}
+	$(document).on('mouseenter', '.employee-sales-trigger', function () { openSummary($(this)); });
+	$(document).on('mouseleave', '.employee-sales-trigger', function () { if (!$(this).data('pinned')) closeTimer = setTimeout(closeSummary, 500); });
+	$(document).on('click', '.employee-sales-trigger', function () { var button = $(this); if (active && active[0] === this && button.data('pinned')) { button.data('pinned', false); closeSummary(); } else { if (active) active.data('pinned', false); button.data('pinned', true); openSummary(button); } });
+	$(document).on('click', function (event) { if (!$(event.target).closest('.employee-sales-trigger, .employee-sales-popover').length) { if (active) active.data('pinned', false); closeSummary(); } });
+	$(document).on('keydown', function (event) { if (event.key === 'Escape') { if (active) active.data('pinned', false); closeSummary(); } });
+});
+</script>
+<?php } ?>
 
 <script>
 	function empviewdetailmodal(empid) {
