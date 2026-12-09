@@ -115,6 +115,14 @@
 
 			<!-- Right navbar links -->
 			<ul class="navbar-nav ml-auto">
+				<?php if (!empty($log_user_dtl[0])) {
+					$header_user = $log_user_dtl[0];
+					$header_role = $this->session->userdata('user_type') == 1 ? 'Administrator' : ($header_user->login_role_name ?? '');
+				?>
+				<li class="nav-item d-flex align-items-center text-right mr-2" aria-label="Signed-in user">
+					<span class="small"><strong><?= html_escape($header_user->m_emp_name) ?></strong><?php if ($header_role !== '') { ?><br><?= html_escape($header_role) ?><?php } ?></span>
+				</li>
+				<?php } ?>
 				<!-- Navbar Search -->
 				<li class="nav-item">
 					<!-- <a class="nav-link" data-widget="navbar-search" href="#" role="button">

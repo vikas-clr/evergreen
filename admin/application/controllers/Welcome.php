@@ -5,7 +5,7 @@ class Welcome extends CI_Controller {
  
 	public function index()
 	{
-		$this->login_details();
+		$data = $this->login_details();
 		$data['for_month'] = $this->input->post('for_month') ?: date('Y-m');
 		$data['alldata'] = $this->General_model->get_dashboard_counts($data['for_month']);
 		// echo '<pre>'; print_r($data['alldata']); die;

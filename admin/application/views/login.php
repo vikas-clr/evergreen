@@ -29,10 +29,10 @@
 				<div class="card-body login-card-body">
 					<div class="row">
 						<div class="col-sm-12">
-							<p class="login-box-msg">Sign Up</p>
-							<form action='<?php echo base_url('Login') ?>' id="formAuthentication" method="post">
+							<p class="login-box-msg">Sign in</p>
+							<form action='<?php echo base_url('Login') ?>' id="formAuthentication" method="post" novalidate>
 								<div class="input-group mb-3">
-									<input type="text" class="form-control" id="login_email" name="login_email" required="true" value="<?php echo set_value('login_email'); ?>" autofocus placeholder="Enter Your Email">
+									<input type="text" class="form-control" id="login_email" name="login_email" required value="<?php echo set_value('login_email'); ?>" autofocus placeholder="Email ID or mobile number" aria-label="Email ID or mobile number" autocomplete="username">
 									<div class="input-group-append">
 										<div class="input-group-text">
 											<span class="fas fa-envelope"></span>
@@ -40,7 +40,7 @@
 									</div>
 								</div>
 								<div class="input-group mb-2">
-									<input type="password" class="form-control" required="true" value="<?php echo set_value('login_pass'); ?>"
+									<input type="password" class="form-control" required autocomplete="current-password"
 										name="login_pass" id="login_pass" placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;"
 										aria-describedby="password">
 									<div class="input-group-append">
@@ -50,14 +50,6 @@
 													data-change0='fa fa-eye' data-change='fa fa-eye-slash' title="Click here"></i>
 											</span>
 										</div>
-									</div>
-								</div>
-								<div class="mb-3 form-password-toggle">
-									<div class="input-group input-group-merge">
-										<div id="captcha" class="captcha-text  ">
-											<!-- CAPTCHA text will appear here -->
-										</div>
-										<input type="text" class="form-control" id="captcha-input" placeholder="Enter CAPTCHA" required />
 									</div>
 								</div>
 								<div class="row">
@@ -71,11 +63,14 @@
           </div> -->
 									<!-- /.col -->
 									<div class="col-4 text-right">
-										<button type='button' id="btn-login" class="btn btn-primary btn-block" onclick="validateCaptcha()">Login</button>
+										<button type="submit" id="btn-login" class="btn btn-primary btn-block">Login</button>
 									</div>
 									<!-- /.col -->
 								</div>
 								<?php if ($this->session->flashdata('status')) echo $this->session->flashdata('status'); ?>
+								<?php if (validation_errors()) { ?><div class="alert alert-danger" role="alert"><?= validation_errors() ?></div><?php } ?>
+								<?php if (!empty($login_error)) { ?><div class="alert alert-danger" role="alert"><?= html_escape($login_error) ?></div><?php } ?>
+								<div id="login-validation-error" class="alert alert-danger" role="alert" hidden></div>
 							</form>
 							<p id="error-message"></p>
 						</div>
@@ -108,33 +103,6 @@
 
 
 <style>
-	.captcha-text {
-		font-size: 20px;
-		font-weight: bold;
-		letter-spacing: 5px;
-		color: #333;
-		width: 45%;
-		background-color: yellow;
-	}
-
-	#captcha-input {
-		width: 50%;
-		display: block;
-		padding: 0.4375rem 0.875rem;
-		font-size: 0.9375rem;
-		font-weight: 400;
-		line-height: 1.53;
-		color: #697a8d;
-		background-color: #fff;
-		background-clip: padding-box;
-		border: 1px solid #d9dee3;
-		-webkit-appearance: none;
-		-moz-appearance: none;
-		appearance: none;
-		border-radius: 0.375rem;
-		transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-	}
-
 	#error-message {
 		font-size: 14px;
 		background-color: #ffe0db;
@@ -154,6 +122,31 @@
 
 
 <script>
+	(function () {
+		var form = document.getElementById('formAuthentication');
+		var identifier = document.getElementById('login_email');
+		var password = document.getElementById('login_pass');
+		var error = document.getElementById('login-validation-error');
+		form.addEventListener('submit', function (event) {
+			var value = identifier.value.trim();
+			var email = document.createElement('input');
+			email.type = 'email';
+			email.value = value;
+			var message = '';
+			if (!value) message = 'Email or mobile number is required.';
+			else if (!(/^[0-9]{10}$/.test(value) || (value.indexOf('@') !== -1 && email.validity.valid))) message = 'Enter a valid email address or a 10-digit mobile number.';
+			else if (!password.value) message = 'Password is required.';
+			if (message) {
+				event.preventDefault();
+				form.querySelectorAll('.alert-danger:not(#login-validation-error)').forEach(function (alert) { alert.hidden = true; });
+				error.textContent = message;
+				error.hidden = false;
+				(message === 'Password is required.' ? password : identifier).focus();
+			} else {
+				error.hidden = true;
+			}
+		});
+	})();
 	document.getElementById("togglePassword").addEventListener("click", function() {
 		var passwordField = document.getElementById("login_pass");
 		var icon = this;
@@ -168,57 +161,4 @@
 			icon.classList.add("fa-eye");
 		}
 	});
-</script>
-
-<script>
-	// Function to generate a random CAPTCHA text
-	function generateCaptcha() {
-		const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-		let captchaText = '';
-
-		for (let i = 0; i < 6; i++) {
-			captchaText += characters.charAt(Math.floor(Math.random() * characters.length));
-		}
-
-		document.getElementById('captcha').textContent = captchaText;
-	}
-
-	// Function to validate the CAPTCHA input
-	function validateCaptcha() {
-		$('#btn-login').prop('disabled', true);
-		let captchaInput = $('#captcha-input').val();
-		let captchaText = $('#captcha').text();
-		let login_email = $('#login_email').val();
-		let login_pass = $('#login_pass').val();
-		if (login_email == "" || login_email == null) {
-			$('#error-message').text('Login Id is Required.');
-			$('#btn-login').prop('disabled', false);
-			generateCaptcha();
-			return false;
-		}
-		if (login_pass == "" || login_pass == null) {
-			$('#error-message').text('Password is Required.');
-			$('#btn-login').prop('disabled', false);
-			generateCaptcha();
-			return false;
-		}
-		if (captchaInput == "" || captchaInput == null) {
-			$('#error-message').text('Captcha is Required.');
-			$('#btn-login').prop('disabled', false);
-			generateCaptcha();
-			return false;
-		}
-		if (captchaInput != captchaText) {
-			$('#error-message').text('Incorrect CAPTCHA, please try again.');
-			$('#btn-login').prop('disabled', false);
-			generateCaptcha();
-			return false;
-		}
-		$('#formAuthentication').submit();
-	}
-
-	// Initialize the CAPTCHA when the page loads
-	window.onload = function() {
-		generateCaptcha();
-	};
 </script>
